@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily — 奥谷泰明</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root, [data-theme="light"] {
+  --color-bg: #f5f4f0;
+  --color-surface: #faf9f7;
+  --color-surface-2: #ffffff;
+  --color-surface-offset: #eeece8;
+  --color-divider: #e0ddd8;
+  --color-border: #d4d1ca;
+  --color-text: #28251d;
+  --color-text-muted: #7a7974;
+  --color-text-faint: #bab9b4;
+  --color-primary: #01696f;
+  --color-primary-hover: #0c4e54;
+  --color-primary-highlight: #cedcd8;
+  --color-success: #437a22;
+  --color-success-highlight: #d4dfcc;
+  --color-warning: #964219;
+  --color-warning-highlight: #ddcfc6;
+  --color-error: #a12c7b;
+  --shadow-sm: 0 1px 3px oklch(0.2 0.01 80 / 0.07);
+  --shadow-md: 0 4px 14px oklch(0.2 0.01 80 / 0.09);
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-full: 9999px;
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem;
+  --space-4: 1rem; --space-5: 1.25rem; --space-6: 1.5rem;
+  --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem;
+  --font-body: 'Noto Sans JP', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+  --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+  --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+  --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+  --transition: 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-theme="dark"] {
+  --color-bg: #16150f;
+  --color-surface: #1c1b15;
+  --color-surface-2: #21201a;
+  --color-surface-offset: #1e1d17;
+  --color-divider: #2a2924;
+  --color-border: #363530;
+  --color-text: #d4d2cc;
+  --color-text-muted: #8a8882;
+  --color-text-faint: #5a5956;
+  --color-primary: #4f98a3;
+  --color-primary-hover: #227f8b;
+  --color-primary-highlight: #1e3538;
+  --color-success: #6daa45;
+  --color-success-highlight: #1e2e18;
+  --color-warning: #bb653b;
+  --color-warning-highlight: #352018;
+  --color-error: #d163a7;
+  --shadow-sm: 0 1px 3px oklch(0 0 0 / 0.25);
+  --shadow-md: 0 4px 14px oklch(0 0 0 / 0.35);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-family: var(--font-body); font-size: 16px; scroll-behavior: smooth; -webkit-text-size-adjust: none; }
+body { min-height: 100dvh; background: var(--color-bg); color: var(--color-text); font-size: var(--text-sm); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+button { cursor: pointer; border: none; background: none; font: inherit; color: inherit; }
+input, textarea { font: inherit; color: inherit; }
+::selection { background: oklch(from var(--color-primary) l c h / 0.2); }
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: var(--radius-sm); }
+
+/* Layout */
+.app-shell { display: flex; flex-direction: column; min-height: 100dvh; }
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-divider);
+  padding: var(--space-3) var(--space-6);
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: var(--shadow-sm);
+}
+.topbar-left { display: flex; align-items: center; gap: var(--space-3); }
+.logo { display: flex; align-items: center; gap: var(--space-2); }
+.logo-mark { color: var(--color-primary); }
+.logo-text { font-weight: 700; font-size: var(--text-base); letter-spacing: -0.02em; }
+.topbar-date { font-size: var(--text-xs); color: var(--color-text-muted); font-family: var(--font-mono); }
+.topbar-right { display: flex; align-items: center; gap: var(--space-2); }
+.icon-btn {
+  width: 36px; height: 36px; border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--color-text-muted); transition: background var(--transition), color var(--transition);
+}
+.icon-btn:hover { background: var(--color-surface-offset); color: var(--color-text); }
+
+.main { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); padding: var(--space-6); max-width: 1100px; margin: 0 auto; width: 100%; }
+@media (max-width: 768px) { .main { grid-template-columns: 1fr; padding: var(--space-4); gap: var(--space-4); } }
+
+.panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.panel-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-divider);
+  background: var(--color-surface-2);
+}
+.panel-title {
+  display: flex; align-items: center; gap: var(--space-2);
+  font-weight: 700; font-size: var(--text-sm); letter-spacing: 0.03em; text-transform: uppercase; color: var(--color-text-muted);
+}
+.panel-title-icon { color: var(--color-primary); }
+.panel-count {
+  font-family: var(--font-mono); font-size: var(--text-xs);
+  background: var(--color-surface-offset); color: var(--color-text-muted);
+  padding: 2px 8px; border-radius: var(--radius-full);
+}
+.panel-body { flex: 1; padding: var(--space-4) var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); overflow-y: auto; max-height: 420px; }
+.panel-body::-webkit-scrollbar { width: 4px; } .panel-body::-webkit-scrollbar-track { background: transparent; } .panel-body::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 2px; }
+
+/* Todo item */
+.todo-item {
+  display: flex; align-items: flex-start; gap: var(--space-3);
+  padding: var(--space-3); border-radius: var(--radius-md);
+  background: var(--color-surface-2); border: 1px solid var(--color-divider);
+  transition: all var(--transition); position: relative;
+}
+.todo-item:hover { border-color: var(--color-primary); box-shadow: var(--shadow-sm); }
+.todo-item.done { opacity: 0.5; }
+.todo-item.done .todo-text { text-decoration: line-through; color: var(--color-text-muted); }
+.todo-item.carried { border-left: 3px solid var(--color-warning); }
+.todo-checkbox {
+  width: 20px; height: 20px; min-width: 20px; border-radius: var(--radius-sm);
+  border: 2px solid var(--color-border); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition); margin-top: 1px; background: var(--color-bg);
+}
+.todo-checkbox:hover { border-color: var(--color-primary); }
+.todo-item.done .todo-checkbox { background: var(--color-success); border-color: var(--color-success); }
+.todo-checkbox svg { display: none; }
+.todo-item.done .todo-checkbox svg { display: block; }
+.todo-text { flex: 1; font-size: var(--text-sm); line-height: 1.5; cursor: text; outline: none; min-height: 1.5em; white-space: pre-wrap; word-break: break-word; }
+.todo-text:empty::before { content: attr(data-placeholder); color: var(--color-text-faint); pointer-events: none; }
+.todo-actions { display: flex; gap: var(--space-1); opacity: 0; transition: opacity var(--transition); }
+.todo-item:hover .todo-actions { opacity: 1; }
+.todo-action-btn {
+  width: 28px; height: 28px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: var(--text-xs); color: var(--color-text-faint);
+  transition: all var(--transition);
+}
+.todo-action-btn:hover { background: var(--color-surface-offset); color: var(--color-text-muted); }
+.todo-action-btn.carry:hover { color: var(--color-warning); }
+.todo-action-btn.delete:hover { color: var(--color-error); }
+
+.carry-badge {
+  font-size: 10px; font-family: var(--font-mono); background: var(--color-warning-highlight);
+  color: var(--color-warning); padding: 1px 6px; border-radius: var(--radius-full); align-self: center;
+}
+
+/* Add input */
+.add-row {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--color-divider); background: var(--color-surface-2);
+}
+.add-input {
+  flex: 1; background: transparent; border: none; outline: none;
+  font-size: var(--text-sm); color: var(--color-text);
+}
+.add-input::placeholder { color: var(--color-text-faint); }
+.add-btn {
+  width: 30px; height: 30px; border-radius: var(--radius-md);
+  background: var(--color-primary); color: white;
+  display: flex; align-items: center; justify-content: center;
+  transition: background var(--transition); flex-shrink: 0;
+}
+.add-btn:hover { background: var(--color-primary-hover); }
+
+/* Limit bar */
+.limit-bar {
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-5);
+  font-size: var(--text-xs); color: var(--color-text-faint);
+}
+.limit-dots { display: flex; gap: var(--space-1); }
+.limit-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-border); transition: background var(--transition); }
+.limit-dot.filled { background: var(--color-primary); }
+.limit-dot.over { background: var(--color-warning); }
+
+/* Memo panel */
+.memo-textarea {
+  flex: 1; resize: none; border: none; outline: none; background: transparent;
+  font-size: var(--text-sm); font-family: var(--font-body); color: var(--color-text);
+  line-height: 1.8; padding: var(--space-4) var(--space-5);
+  min-height: 200px;
+}
+.memo-textarea::placeholder { color: var(--color-text-faint); }
+
+/* Stats bar */
+.statsbar {
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-divider);
+  padding: var(--space-3) var(--space-6);
+  display: flex; align-items: center; gap: var(--space-6);
+  font-size: var(--text-xs); color: var(--color-text-muted);
+  font-family: var(--font-mono);
+}
+.stat { display: flex; align-items: center; gap: var(--space-2); }
+.stat-val { color: var(--color-text); font-weight: 500; }
+.stat-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-primary); }
+.stat-dot.done { background: var(--color-success); }
+.stat-dot.carry { background: var(--color-warning); }
+
+/* Empty state */
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); padding: var(--space-10) var(--space-4); color: var(--color-text-faint); text-align: center; flex: 1; }
+.empty-state svg { opacity: 0.4; }
+.empty-state p { font-size: var(--text-xs); max-width: 24ch; line-height: 1.6; }
+
+/* Carry section header */
+.carry-header { font-size: var(--text-xs); color: var(--color-text-faint); text-transform: uppercase; letter-spacing: 0.08em; padding: var(--space-1) 0; font-weight: 500; display: flex; align-items: center; gap: var(--space-2); }
+.carry-header::after { content: ''; flex: 1; height: 1px; background: var(--color-divider); }
+
+/* Progress ring */
+.progress-wrap { position: relative; width: 36px; height: 36px; }
+.progress-wrap svg { transform: rotate(-90deg); }
+.progress-bg { fill: none; stroke: var(--color-surface-offset); stroke-width: 3; }
+.progress-fill { fill: none; stroke: var(--color-success); stroke-width: 3; stroke-linecap: round; transition: stroke-dashoffset 0.5s cubic-bezier(0.16,1,0.3,1); }
+.progress-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 9px; font-family: var(--font-mono); font-weight: 500; color: var(--color-text-muted); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="logo">
+        <svg class="logo-mark" width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="9" height="9" rx="2" fill="currentColor" opacity="1"/>
+          <rect x="12" y="1" width="9" height="9" rx="2" fill="currentColor" opacity="0.4"/>
+          <rect x="1" y="12" width="9" height="9" rx="2" fill="currentColor" opacity="0.4"/>
+          <rect x="12" y="12" width="9" height="9" rx="2" fill="currentColor" opacity="0.7"/>
+        </svg>
+        <span class="logo-text">Daily</span>
+      </div>
+      <span class="topbar-date" id="topbar-date"></span>
+    </div>
+    <div class="topbar-right">
+      <div class="progress-wrap" title="今日の完了率">
+        <svg width="36" height="36" viewBox="0 0 36 36">
+          <circle class="progress-bg" cx="18" cy="18" r="15"/>
+          <circle class="progress-fill" id="progress-ring" cx="18" cy="18" r="15" stroke-dasharray="94.25" stroke-dashoffset="94.25"/>
+        </svg>
+        <div class="progress-text" id="progress-text">0%</div>
+      </div>
+      <button class="icon-btn" data-theme-toggle aria-label="ダークモード切替">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- Today's TODO -->
+    <div class="panel" id="todo-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <svg class="panel-title-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          今日やること
+        </div>
+        <span class="panel-count" id="todo-count">0 / 5</span>
+      </div>
+      <div class="panel-body" id="todo-list"></div>
+      <div class="limit-bar">
+        <div class="limit-dots" id="limit-dots">
+          <div class="limit-dot"></div><div class="limit-dot"></div><div class="limit-dot"></div>
+          <div class="limit-dot"></div><div class="limit-dot"></div>
+        </div>
+        <span id="limit-msg">最大5件。絞り込むほど集中できます</span>
+      </div>
+      <div class="add-row">
+        <input class="add-input" id="todo-input" type="text" placeholder="今日やることを追加… （Enter で確定）" maxlength="120">
+        <button class="add-btn" id="todo-add-btn" aria-label="追加">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Memo / 思考整理 -->
+    <div class="panel" id="memo-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <svg class="panel-title-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          思考メモ
+        </div>
+        <span style="font-size:var(--text-xs);color:var(--color-text-faint)">垂れ流しOK・消さなくていい</span>
+      </div>
+      <textarea class="memo-textarea" id="memo-area" placeholder="気になること、考えてること、モヤモヤ…なんでも。&#10;&#10;体裁は不要。頭の外に出すだけでOK。"></textarea>
+      <div style="padding: var(--space-2) var(--space-5) var(--space-3); display:flex; justify-content:flex-end;">
+        <span style="font-size:var(--text-xs); color:var(--color-text-faint); font-family:var(--font-mono)" id="memo-saved">自動保存</span>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Stats bar -->
+  <footer class="statsbar">
+    <div class="stat"><div class="stat-dot"></div><span>残り <span class="stat-val" id="stat-remaining">0</span></span></div>
+    <div class="stat"><div class="stat-dot done"></div><span>完了 <span class="stat-val" id="stat-done">0</span></span></div>
+    <div class="stat"><div class="stat-dot carry"></div><span>持越し <span class="stat-val" id="stat-carry">0</span></span></div>
+    <div style="flex:1"></div>
+    <span style="color:var(--color-text-faint)" id="stat-time"></span>
+  </footer>
+
+  <!-- Done log -->
+  <section style="padding: var(--space-4) var(--space-6) var(--space-6); max-width: 1100px; margin: 0 auto; width: 100%;">
+    <h2 style="font-size: var(--text-sm); font-weight: 700; margin-bottom: var(--space-2); color: var(--color-text-muted); letter-spacing: 0.08em; text-transform: uppercase;">Done Log</h2>
+    <p style="font-size: var(--text-xs); color: var(--color-text-faint); margin-bottom: var(--space-2);">最近完了したタスクが新しい順に並びます。</p>
+    <div id="done-log" style="border-radius: var(--radius-lg); border: 1px solid var(--color-divider); background: var(--color-surface); max-height: 260px; overflow-y: auto; padding: var(--space-3) var(--space-4);">
+      <div style="font-size: var(--text-xs); color: var(--color-text-faint);">まだ完了タスクはありません。</div>
+    </div>
+  </section>
+
+
+</div>
+
+<script>
+// ─── State ───────────────────────────────────────────────────
+const MAX = 5;
+let todos = [];
+let memo = '';
+let nextId = 1;
+let doneLog = []; // 完了ログ（新しい順）
+const DONE_LOG_LIMIT = 300; // ひとまず300件まで保持
+const todayKey = () => new Date().toISOString().slice(0,10);
+
+// Storage helpers (in-memory with sessionStorage attempt)
+function save() {
+  try {
+    sessionStorage.setItem('daily_doneLog', JSON.stringify(doneLog));
+    sessionStorage.setItem('daily_todos', JSON.stringify(todos));
+    sessionStorage.setItem('daily_memo', memo);
+    sessionStorage.setItem('daily_nextId', String(nextId));
+    sessionStorage.setItem('daily_date', todayKey());
+  } catch(e) {}
+}
+function load() {
+  try {
+    const savedDate = sessionStorage.getItem('daily_date');
+    // Carry over unfinished todos if date changed
+    if (savedDate && savedDate !== todayKey()) {
+      const prev = JSON.parse(sessionStorage.getItem('daily_todos') || '[]');
+      todos = prev.filter(t => !t.done).map(t => ({ ...t, carried: true, done: false }));
+      memo = ''; // fresh memo
+    } else {
+      todos = JSON.parse(sessionStorage.getItem('daily_todos') || '[]');
+      doneLog = JSON.parse(sessionStorage.getItem('daily_doneLog') || '[]');
+      memo = sessionStorage.getItem('daily_memo') || '';
+    }
+    nextId = parseInt(sessionStorage.getItem('daily_nextId') || '1');
+  } catch(e) {}
+}
+
+// ─── Date ────────────────────────────────────────────────────
+const DAY_JP = ['日','月','火','水','木','金','土'];
+function formatDate(d) {
+  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${DAY_JP[d.getDay()]}）`;
+}
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  document.getElementById('stat-time').textContent = `${h}:${m}`;
+}
+document.getElementById('topbar-date').textContent = formatDate(new Date());
+updateClock();
+setInterval(updateClock, 15000);
+
+// ─── Render ──────────────────────────────────────────────────
+
+
+function addDoneLogEntry(text) {
+  const ts = new Date();
+  const stamp = ts.toISOString().slice(0,16).replace('T',' ');
+  doneLog.unshift({ text, done_at: stamp });
+  if (doneLog.length > DONE_LOG_LIMIT) doneLog.length = DONE_LOG_LIMIT;
+}
+
+function renderDoneLog() {
+  const box = document.getElementById('done-log');
+  if (!box) return;
+  if (!doneLog.length) {
+    box.innerHTML = '<div style="font-size:var(--text-xs);color:var(--color-text-faint);">まだ完了タスクはありません。</div>';
+    return;
+  }
+  box.innerHTML = doneLog
+    .map(e => `<div style="display:flex;gap:0.75rem;align-items:flex-start;padding:0.15rem 0;border-bottom:1px dashed var(--color-divider);">`
+      + `<span style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--color-text-faint);min-width:6.5rem;">${e.done_at}</span>`
+      + `<span style="font-size:var(--text-xs);color:var(--color-text);">${e.text}</span>`
+      + `</div>`)
+    .join('');
+}
+
+function render() {
+  const list = document.getElementById('todo-list');
+  const carried = todos.filter(t => t.carried && !t.done);
+  const regular = todos.filter(t => !t.carried);
+  const allActive = todos.filter(t => !t.done);
+  const doneCount = todos.filter(t => t.done).length;
+  const carryCount = todos.filter(t => t.carried && !t.done).length;
+
+  list.innerHTML = '';
+
+  if (todos.length === 0) {
+    list.innerHTML = `<div class="empty-state">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="14" x2="8" y2="14" stroke-width="2"/><line x1="12" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="8" y2="18" stroke-width="2"/><line x1="12" y1="18" x2="16" y2="18"/></svg>
+      <p>今日やることを<br>追加してみましょう</p>
+    </div>`;
+  } else {
+    if (carried.length > 0) {
+      const hdr = document.createElement('div');
+      hdr.className = 'carry-header';
+      hdr.textContent = '持越し';
+      list.appendChild(hdr);
+      carried.forEach(t => list.appendChild(makeTodoEl(t)));
+    }
+    if (regular.length > 0) {
+      if (carried.length > 0) {
+        const hdr = document.createElement('div');
+        hdr.className = 'carry-header';
+        hdr.textContent = '今日追加';
+        list.appendChild(hdr);
+      }
+      regular.forEach(t => list.appendChild(makeTodoEl(t)));
+    }
+  }
+
+  // count badge
+  const activeCount = todos.filter(t => !t.done).length;
+  document.getElementById('todo-count').textContent = `${activeCount} / ${MAX}`;
+
+  // limit dots
+  const dots = document.querySelectorAll('.limit-dot');
+  dots.forEach((d, i) => {
+    d.className = 'limit-dot';
+    if (i < activeCount) d.classList.add(activeCount > MAX ? 'over' : 'filled');
+  });
+  document.getElementById('limit-msg').textContent =
+    activeCount >= MAX ? `${MAX}件に到達。今日はこれに集中！` : `最大${MAX}件。絞り込むほど集中できます`;
+
+  // stats
+  document.getElementById('stat-remaining').textContent = allActive.length;
+  document.getElementById('stat-done').textContent = doneCount;
+  document.getElementById('stat-carry').textContent = carryCount;
+
+  // add btn disable if over limit
+  const input = document.getElementById('todo-input');
+  const addBtn = document.getElementById('todo-add-btn');
+  const overLimit = activeCount >= MAX;
+  input.disabled = overLimit;
+  input.placeholder = overLimit ? `${MAX}件が上限です。完了にしてから追加してください` : '今日やることを追加… （Enter で確定）';
+  addBtn.style.opacity = overLimit ? '0.4' : '1';
+
+  // progress ring
+  const total = todos.length;
+  const pct = total === 0 ? 0 : Math.round((doneCount / total) * 100);
+  const circ = 94.25;
+  const offset = circ - (circ * pct / 100);
+  document.getElementById('progress-ring').style.strokeDashoffset = offset;
+  document.getElementById('progress-text').textContent = pct + '%';
+
+  save();
+}
+
+function makeTodoEl(t) {
+  const div = document.createElement('div');
+  div.className = 'todo-item' + (t.done ? ' done' : '') + (t.carried ? ' carried' : '');
+  div.dataset.id = t.id;
+
+  div.innerHTML = `
+    <button class="todo-checkbox" aria-label="${t.done ? '未完了に戻す' : '完了にする'}">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+    </button>
+    <div class="todo-text" contenteditable="${t.done ? 'false' : 'true'}" data-placeholder="タスクを入力…" spellcheck="false">${escHtml(t.text)}</div>
+    ${t.carried ? '<span class="carry-badge">持越</span>' : ''}
+    <div class="todo-actions">
+      ${!t.done ? `<button class="todo-action-btn carry" title="明日へ持越し">↷</button>` : ''}
+      <button class="todo-action-btn delete" title="削除">✕</button>
+    </div>
+  `;
+
+  div.querySelector('.todo-checkbox').addEventListener('click', () => {
+    const todo = todos.find(x => x.id === t.id);
+    if (todo) {
+    todo.done = !todo.done;
+    if (todo.done) addDoneLogEntry(todo.text);
+    render();
+  }
+  });
+
+  const textEl = div.querySelector('.todo-text');
+  textEl.addEventListener('blur', () => {
+    const todo = todos.find(x => x.id === t.id);
+    if (todo) { todo.text = textEl.textContent.trim() || todo.text; save(); }
+  });
+  textEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); textEl.blur(); } });
+
+  const carryBtn = div.querySelector('.todo-action-btn.carry');
+  if (carryBtn) carryBtn.addEventListener('click', () => {
+    const todo = todos.find(x => x.id === t.id);
+    if (todo) { todo.carried = true; render(); }
+  });
+
+  div.querySelector('.todo-action-btn.delete').addEventListener('click', () => {
+    todos = todos.filter(x => x.id !== t.id);
+    render();
+  });
+
+  return div;
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ─── Add todo ────────────────────────────────────────────────
+function addTodo(text) {
+  const activeCount = todos.filter(t => !t.done).length;
+  if (activeCount >= MAX || !text.trim()) return;
+  todos.push({ id: nextId++, text: text.trim(), done: false, carried: false });
+  render();
+}
+
+document.getElementById('todo-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    addTodo(e.target.value);
+    e.target.value = '';
+  }
+});
+document.getElementById('todo-add-btn').addEventListener('click', () => {
+  const input = document.getElementById('todo-input');
+  addTodo(input.value);
+  input.value = '';
+  input.focus();
+});
+
+// ─── Memo ────────────────────────────────────────────────────
+const memoArea = document.getElementById('memo-area');
+memoArea.value = memo;
+let memoTimer;
+memoArea.addEventListener('input', () => {
+  memo = memoArea.value;
+  const saved = document.getElementById('memo-saved');
+  saved.textContent = '...';
+  clearTimeout(memoTimer);
+  memoTimer = setTimeout(() => { save(); saved.textContent = '自動保存 ✓'; }, 800);
+});
+
+// ─── Dark mode ───────────────────────────────────────────────
+(function(){
+  const btn = document.querySelector('[data-theme-toggle]');
+  const root = document.documentElement;
+  let dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  root.setAttribute('data-theme', dark ? 'dark' : 'light');
+  function setIcon() {
+    btn.innerHTML = dark
+      ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+      : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  }
+  setIcon();
+  btn.addEventListener('click', () => {
+    dark = !dark;
+    root.setAttribute('data-theme', dark ? 'dark' : 'light');
+    setIcon();
+  });
+})();
+
+// ─── Init ────────────────────────────────────────────────────
+load();
+memoArea.value = memo;
+render();
+renderDoneLog();
+</script>
+</body>
+</html>
